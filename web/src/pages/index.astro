@@ -1,0 +1,41 @@
+---
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>SEO Pulse</title></head>
+  <body>
+    <h1>SEO Pulse</h1>
+    <p id="error" role="alert" hidden></p>
+    <blockquote id="summary" hidden></blockquote>
+    <table>
+      <thead><tr><th>Day</th><th>Source</th><th>Clicks</th><th>Impressions</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <script>
+      interface Metric { day: string; source: string; clicks: number; impressions: number }
+      const $ = (id: string) => document.getElementById(id)!;
+      const get = async <T,>(path: string): Promise<T> => {
+        const res = await fetch(`/api${path}`);
+        if (!res.ok) throw new Error(`API ${res.status}`);
+        return res.json();
+      };
+      try {
+        const [metrics, summary] = await Promise.all([
+          get<Metric[]>("/metrics"),
+          get<{ text: string } | null>("/summaries/latest"),
+        ]);
+        $("rows").replaceChildren(
+          ...metrics.map((m) => {
+            const tr = document.createElement("tr");
+            for (const v of [m.day, m.source, m.clicks, m.impressions]) {
+              tr.append(Object.assign(document.createElement("td"), { textContent: String(v) }));
+            }
+            return tr;
+          }),
+        );
+        if (summary) Object.assign($("summary"), { textContent: summary.text, hidden: false });
+      } catch (e) {
+        Object.assign($("error"), { textContent: `API unavailable: ${(e as Error).message}`, hidden: false });
+      }
+    </script>
+  </body>
+</html>

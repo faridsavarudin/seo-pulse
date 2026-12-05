@@ -1,0 +1,40 @@
+{
+  "name": "seo-pulse daily summary",
+  "nodes": [
+    { "id": "1", "name": "Daily", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0],
+      "parameters": { "rule": { "interval": [{ "field": "days", "triggerAtHour": 7 }] } } },
+    { "id": "2", "name": "Get metrics", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [220, 0],
+      "parameters": { "url": "http://web/api/metrics", "options": {} } },
+    { "id": "3", "name": "Claude summary", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [440, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
+          { "name": "anthropic-version", "value": "2023-06-01" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 300, messages: [{ role: 'user', content: 'Summarize these SEO metrics in 3 short bullet points, flag any drop:\\n' + JSON.stringify($input.all().map(i => i.json)) }] }) }}",
+        "options": {}
+      } },
+    { "id": "4", "name": "Save summary", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [660, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "http://web/api/summaries",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "x-api-token", "value": "={{ $env.API_TOKEN }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ day: new Date().toISOString().slice(0, 10), text: $json.content[0].text }) }}",
+        "options": {}
+      } }
+  ],
+  "connections": {
+    "Daily": { "main": [[{ "node": "Get metrics", "type": "main", "index": 0 }]] },
+    "Get metrics": { "main": [[{ "node": "Claude summary", "type": "main", "index": 0 }]] },
+    "Claude summary": { "main": [[{ "node": "Save summary", "type": "main", "index": 0 }]] }
+  },
+  "settings": {}
+}

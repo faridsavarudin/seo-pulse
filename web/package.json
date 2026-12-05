@@ -1,0 +1,8 @@
+{
+  "name": "seo-pulse-web",
+  "type": "module",
+  "private": true,
+  "scripts": { "dev": "astro dev", "build": "astro build", "check": "astro check" },
+  "dependencies": { "astro": "^5.18.0" },
+  "devDependencies": { "@astrojs/check": "^0.9.4", "typescript": "^5.6.0" }
+}
