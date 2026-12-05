@@ -16,7 +16,7 @@
         ] },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 300, messages: [{ role: 'user', content: 'Summarize these SEO metrics in 3 short bullet points, flag any drop:\\n' + JSON.stringify($input.all().map(i => i.json)) }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $env.ANTHROPIC_MODEL, max_tokens: 300, messages: [{ role: 'user', content: 'Summarize these SEO metrics in 3 short bullet points, flag any drop:\\n' + JSON.stringify($input.all().map(i => i.json)) }] }) }}",
         "options": {}
       } },
     { "id": "4", "name": "Save summary", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [660, 0],

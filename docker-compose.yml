@@ -29,13 +29,17 @@ services:
 
   n8n:
     image: n8nio/n8n:latest
-    profiles: [automation]
+    restart: unless-stopped
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
       API_TOKEN: ${API_TOKEN}
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
-    ports: ["127.0.0.1:5678:5678"]
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: Asia/Jakarta
+    ports: ["127.0.0.1:5678:5678"] # reach it with: ssh -L 5678:localhost:5678 user@vps
     volumes: [n8n_data:/home/node/.n8n, ./n8n:/workflows:ro]
+    depends_on: [web]
 
 volumes:
   n8n_data:
