@@ -3,6 +3,8 @@
 Astro (static) + FastAPI + PostgreSQL behind Caddy, deployed with Docker Compose and GitHub Actions.
 Optional n8n workflow asks Claude for a daily summary of GA4/GSC numbers.
 
+Demo (Oracle Cloud VPS, Ubuntu 24.04, temporary): http://168.110.194.124
+
 ```
 cp .env.example .env     # set secrets; local: HTTP_PORT=8080
 docker compose up -d --build
