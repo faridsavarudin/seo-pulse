@@ -46,24 +46,22 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
+        "url": "={{ $env.LLM_BASE_URL }}/chat/completions",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "x-api-key",
-              "value": "={{ $env.ANTHROPIC_API_KEY }}"
-            },
-            {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.LLM_API_KEY }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: $env.ANTHROPIC_MODEL, max_tokens: 300, messages: [{ role: 'user', content: 'Summarize these SEO metrics in 3 short bullet points, flag any drop:\\n' + JSON.stringify($input.all().map(i => i.json)) }] }) }}",
-        "options": {}
+        "jsonBody": "={{ JSON.stringify({ model: $env.LLM_MODEL, stream: false, max_tokens: 300, messages: [{ role: 'user', content: 'Summarize these SEO metrics in 3 short bullet points and flag any drop:\\n' + JSON.stringify($('Get metrics').all().map(i => i.json)) }] }) }}",
+        "options": {
+          "timeout": 60000
+        }
       }
     },
     {
@@ -89,7 +87,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ day: new Date().toISOString().slice(0, 10), text: $json.content[0].text }) }}",
+        "jsonBody": "={{ JSON.stringify({ day: new Date().toISOString().slice(0, 10), text: $json.choices[0].message.content }) }}",
         "options": {}
       }
     },
